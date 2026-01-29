@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuthStore } from "@/lib/authStore";
 
 const navLinks = [
   { label: "Services", href: "#services" },
@@ -13,6 +14,13 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const { token, logout } = useAuthStore();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const authToken = localStorage.getItem('token');
+    setIsLoggedIn(!!authToken);
+  }, [token]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,6 +42,14 @@ export default function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleLogout = () => {
+    logout();
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setIsLoggedIn(false);
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <>
@@ -87,6 +103,23 @@ export default function Navbar() {
                 <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs">📞</span>
                 <span className="font-medium">50 770 176</span>
               </a>
+              {isLoggedIn ? (
+                <div className="flex items-center gap-2">
+                  <Link href="/admin" className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-full hover:bg-amber-700 transition-colors font-medium text-sm">
+                    <span>⚙️</span>
+                    <span>Admin</span>
+                  </Link>
+                  <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-black rounded-full hover:bg-gray-300 transition-colors font-medium text-sm">
+                    <span>👋</span>
+                    <span>Déco</span>
+                  </button>
+                </div>
+              ) : (
+                <Link href="/login" className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors font-medium text-sm">
+                  <span>🔐</span>
+                  <span>Login</span>
+                </Link>
+              )}
             </div>
 
             {/* Mobile Menu Button - Animated */}
@@ -139,7 +172,7 @@ export default function Navbar() {
             </div>
 
             {/* Contact info */}
-            <div className="mt-6 pt-6 border-t border-gray-100">
+            <div className="mt-6 pt-6 border-t border-gray-100 space-y-3">
               <div className="flex gap-3">
                 <a href="tel:+21650770176" className="flex-1 flex items-center justify-center gap-2 py-4 bg-black text-white rounded-2xl font-medium hover:bg-gray-800 transition-colors">
                   <span>📞</span> Appeler
@@ -148,6 +181,23 @@ export default function Navbar() {
                   <span>✉️</span> Contact
                 </a>
               </div>
+              <Link
+                href="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center py-3 bg-blue-600 text-white rounded-2xl font-medium hover:bg-blue-700 transition-colors"
+              >
+                🔐 Admin Login
+              </Link>
+              {isLoggedIn && (
+                <button
+                  onClick={() => {
+                    handleLogout();
+                  }}
+                  className="w-full flex items-center justify-center py-3 bg-gray-200 text-black rounded-2xl font-medium hover:bg-gray-300 transition-colors"
+                >
+                  👋 Déconnexion
+                </button>
+              )}
             </div>
           </div>
         </div>
